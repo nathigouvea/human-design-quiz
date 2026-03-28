@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Design — Who Is Who?</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+ :root {
+ --bg: #0f0f0f;
+ --card: #1a1a1a;
+ --card-border: #2a2a2a;
+ --text: #e8e4df;
+ --text-dim: #8a8580;
+ --accent1: #e8a87c;
+ --accent2: #d4a5c9;
+ --accent3: #85c7b3;
+ --accent4: #7eb5d6;
+ --accent5: #d4c98a;
+ }
+ * { margin: 0; padding: 0; box-sizing: border-box; }
+ body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; overflow-x: hidden; }
+ .header { text-align: center; padding: 40px 20px 20px; }
+ .header h1 { font-family: 'DM Serif Display', serif; font-size: clamp(28px, 5vw, 42px); font-weight: 400; letter-spacing: -0.5px; margin-bottom: 8px; }
+ .header p { color: var(--text-dim); font-size: 14px; max-width: 500px; margin: 0 auto; line-height: 1.6; }
+ .tabs { display: flex; justify-content: center; gap: 8px; padding: 24px 16px; flex-wrap: wrap; }
+ .tab { padding: 10px 20px; border-radius: 100px; border: 1px solid var(--card-border); background: transparent; color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 400; cursor: pointer; transition: all 0.3s ease; }
+ .tab:hover { border-color: var(--text-dim); }
+ .tab.active[data-person="1"] { background: var(--accent1); color: var(--bg); border-color: var(--accent1); }
+ .tab.active[data-person="2"] { background: var(--accent2); color: var(--bg); border-color: var(--accent2); }
+ .tab.active[data-person="3"] { background: var(--accent3); color: var(--bg); border-color: var(--accent3); }
+ .tab.active[data-person="4"] { background: var(--accent4); color: var(--bg); border-color: var(--accent4); }
+ .tab.active[data-person="5"] { background: var(--accent5); color: var(--bg); border-color: var(--accent5); }
+ .card-container { max-width: 640px; margin: 0 auto; padding: 0 20px 60px; }
+ .card { display: none; animation: fadeIn 0.4s ease; }
+ .card.active { display: block; }
+ @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+ .card-title { font-family: 'DM Serif Display', serif; font-size: clamp(22px, 4vw, 30px); font-weight: 400; margin-bottom: 4px; }
+ .card[data-person="1"] .card-title, .card[data-person="1"] .badge { color: var(--accent1); }
+ .card[data-person="2"] .card-title, .card[data-person="2"] .badge { color: var(--accent2); }
+ .card[data-person="3"] .card-title, .card[data-person="3"] .badge { color: var(--accent3); }
+ .card[data-person="4"] .card-title, .card[data-person="4"] .badge { color: var(--accent4); }
+ .card[data-person="5"] .card-title, .card[data-person="5"] .badge { color: var(--accent5); }
+ .card-subtitle { color: var(--text-dim); font-size: 14px; font-style: italic; margin-bottom: 28px; }
+ .badge { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 4px; background: rgba(255,255,255,0.05); margin-bottom: 16px; }
+ .section { margin-bottom: 28px; }
+ .section-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 10px; }
+ .quick-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+ .fact { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px 16px; }
+ .fact-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 4px; }
+ .fact-value { font-size: 15px; font-weight: 500; }
+ .fact.wide { grid-column: 1 / -1; }
+ .vibe-text { font-size: 15px; line-height: 1.75; color: var(--text); }
+ .vibe-text p { margin-bottom: 14px; }
+ .divider { height: 1px; background: var(--card-border); margin: 32px 0; }
+ .guess-section { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 24px; text-align: center; }
+ .guess-section p { font-family: 'DM Serif Display', serif; font-size: 18px; margin-bottom: 6px; }
+ .guess-section span { font-size: 13px; color: var(--text-dim); }
+ .how-to { max-width: 640px; margin: 0 auto; padding: 0 20px 20px; }
+ .how-to-box { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 24px; margin-bottom: 40px; }
+ .how-to-box h3 { font-family: 'DM Serif Display', serif; font-size: 18px; font-weight: 400; margin-bottom: 14px; }
+ .how-to-box ol { list-style: none; counter-reset: steps; }
+ .how-to-box ol li { counter-increment: steps; font-size: 14px; line-height: 1.7; color: var(--text-dim); margin-bottom: 10px; padding-left: 28px; position: relative; }
+ .how-to-box ol li::before { content: counter(steps); position: absolute; left: 0; color: var(--text); font-weight: 600; font-size: 13px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--card-border); display: flex; align-items: center; justify-content: center; top: 2px; }
+ .centers-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+ .center-tag { font-size: 11px; padding: 3px 10px; border-radius: 100px; background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); color: var(--text-dim); }
+ .center-tag.defined { background: rgba(255,255,255,0.1); color: var(--text); font-weight: 500; }
+ .deeper-toggle { background: none; border: 1px solid var(--card-border); color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 10px 20px; border-radius: 100px; cursor: pointer; transition: all 0.3s ease; display: block; margin: 0 auto; }
+ .deeper-toggle:hover { border-color: var(--text-dim); color: var(--text); }
+ .deeper-content { display: none; margin-top: 20px; animation: fadeIn 0.3s ease; }
+ .deeper-content.show { display: block; }
+</style>
+</head>
+<body>
+<div class="header">
+ <h1>Human Design — Who Is Who?</h1>
+ <p>Five charts, five friends. Read each person's energetic blueprint and try to guess who's who.</p>
+</div>
+<div class="how-to">
+ <div class="how-to-box">
+ <h3>How to play</h3>
+ <ol>
+ <li><strong>Read the "vibe check"</strong> for each person — that's the personality snapshot. Start there.</li>
+ <li><strong>Check the cross name</strong> — Vessel of Love, Masks, Sphinx, Sleeping Phoenix, Tension. Which name feels like who?</li>
+ <li><strong>Look at how they decide</strong> — gut instinct? talking it out? riding emotional waves? quick intuitive flashes?</li>
+ <li>Use the "go deeper" button only if you need more clues.</li>
+ </ol>
+ </div>
+</div>
+<div class="tabs">
+ <button class="tab active" data-person="1" onclick="showCard(1)">Person 1</button>
+ <button class="tab" data-person="2" onclick="showCard(2)">Person 2</button>
+ <button class="tab" data-person="3" onclick="showCard(3)">Person 3</button>
+ <button class="tab" data-person="4" onclick="showCard(4)">Person 4</button>
+ <button class="tab" data-person="5" onclick="showCard(5)">Person 5</button>
+</div>
+<div class="card-container">
+ <!-- PERSON 1 -->
+ <div class="card active" data-person="1">
+ <div class="badge">Generator</div>
+ <div class="card-title">The Vessel of Love</div>
+ <div class="card-subtitle">A warm, magnetic presence built to radiate love in all its forms</div>
+ <div class="section">
+ <div class="section-label">Quick Facts</div>
+ <div class="quick-facts">
+ <div class="fact"><div class="fact-label">Type</div><div class="fact-value">Generator</div></div>
+ <div class="fact"><div class="fact-label">Profile</div><div class="fact-value">1/3 Investigator / Martyr</div></div>
+ <div class="fact"><div class="fact-label">How they decide</div><div class="fact-value">Gut response (Sacral)</div></div>
+ <div class="fact"><div class="fact-label">When off-track</div><div class="fact-value">Frustration</div></div>
+ <div class="fact wide"><div class="fact-label">Life theme (Incarnation Cross)</div><div class="fact-value">Right Angle Cross of the Vessel of Love</div></div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">The Vibe Check</div>
+ <div class="vibe-text">
+ <p>This person feels like home. Warm, genuinely caring, deeply interested in people, and magnetically present. They probably went through a lot of trial-and-error experiences that made them resilient and wise beyond their years.</p>
+ <p>They research things obsessively before committing, yet they also learn by doing. They have strong gut instincts and are at their best when they trust them. They struggle when they feel emotionally overwhelmed by others or frustrated from saying yes to things that don't light them up.</p>
+ <p>Their love is not performative — it's structural, woven into who they are. People feel safe and accepted around them without being able to explain exactly why.</p>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Decision-making clue</div>
+ <div class="vibe-text">
+ <p>This person decides from the body, not the mind. A physical gut feeling: expansion for yes, contraction for no. They know before they can explain why. When they override this with logic or obligation, everything goes sideways.</p>
+ </div>
+ </div>
+ <button class="deeper-toggle" onclick="toggleDeeper(this)">Go deeper ↓</button>
+ <div class="deeper-content">
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Energy Centers</div>
+ <div class="centers-row">
+ <span class="center-tag">Head</span><span class="center-tag">Ajna</span><span class="center-tag">Throat</span><span class="center-tag defined">G / Identity ●</span><span class="center-tag">Heart</span><span class="center-tag defined">Sacral ●</span><span class="center-tag">Solar Plexus</span><span class="center-tag">Spleen</span><span class="center-tag defined">Root ●</span>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Why "Vessel of Love"</div>
+ <div class="vibe-text">
+ <p>All four of their incarnation cross gates sit in the G Center (identity, direction, love). Six activated gates in the G Center total. Their entire life purpose orbits around embodying love: universal love, love of the body, love of self, love of humanity.</p>
+ <p>They have an unusually strong and stable sense of identity. They know who they are at a deep level, even when everything else is uncertain.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Key channels</div>
+ <div class="vibe-text">
+ <p><strong>Channel 29-46 (Discovery):</strong> The gift of being in the right place at the right time. They succeed through full commitment and trust in the body.</p>
+ <p><strong>Channel 3-60 (Mutation):</strong> Powerful creative surges followed by quiet periods. They bring genuine change and new beginnings, but their energy comes in pulses.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Hidden vulnerability</div>
+ <div class="vibe-text">
+ <p>With an undefined Solar Plexus, they absorb everyone's emotions and feel them more intensely than the original person does. Emotionally crowded spaces can be draining.</p>
+ </div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="guess-section"><p>Who do you think this is?</p><span>Keep it in your head — no spoilers yet!</span></div>
+ </div>
+
+ <!-- PERSON 2 -->
+ <div class="card" data-person="2">
+ <div class="badge">Projector</div>
+ <div class="card-title">The Masked Guide</div>
+ <div class="card-subtitle">A shape-shifting leader who sees deeply into others</div>
+ <div class="section">
+ <div class="section-label">Quick Facts</div>
+ <div class="quick-facts">
+ <div class="fact"><div class="fact-label">Type</div><div class="fact-value">Projector</div></div>
+ <div class="fact"><div class="fact-label">Profile</div><div class="fact-value">5/1 Heretic / Investigator</div></div>
+ <div class="fact"><div class="fact-label">How they decide</div><div class="fact-value">Hearing themselves talk (Self-Projected)</div></div>
+ <div class="fact"><div class="fact-label">When off-track</div><div class="fact-value">Bitterness</div></div>
+ <div class="fact wide"><div class="fact-label">Life theme (Incarnation Cross)</div><div class="fact-value">Left Angle Cross of Masks</div></div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">The Vibe Check</div>
+ <div class="vibe-text">
+ <p>This is the friend everyone confides in. A remarkable listener who makes people feel truly heard. Sharp, insightful, and sometimes startlingly accurate in their assessments of situations.</p>
+ <p>They seem to wear different "hats" in different social settings, effortlessly adapting. They're natural leaders when invited but can become bitter and withdrawn when they try to push their way in uninvited.</p>
+ <p>They have strong opinions and breakthrough ideas that sometimes land perfectly and sometimes confuse people. They're the friend who speaks truth others weren't ready to hear yet. They need alone time to recharge and should never be rushed into decisions.</p>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Decision-making clue</div>
+ <div class="vibe-text">
+ <p>This person discovers their truth by hearing themselves speak out loud. They need to talk through options with someone they trust and pay attention to what comes out of their mouth, not what their mind pre-planned. The voice knows before the brain does.</p>
+ </div>
+ </div>
+ <button class="deeper-toggle" onclick="toggleDeeper(this)">Go deeper ↓</button>
+ <div class="deeper-content">
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Energy Centers</div>
+ <div class="centers-row">
+ <span class="center-tag">Head</span><span class="center-tag defined">Ajna ●</span><span class="center-tag defined">Throat ●</span><span class="center-tag defined">G / Identity ●</span><span class="center-tag">Heart</span><span class="center-tag">Sacral</span><span class="center-tag">Solar Plexus</span><span class="center-tag">Spleen</span><span class="center-tag">Root</span>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Why "Masks"</div>
+ <div class="vibe-text">
+ <p>The Cross of Masks is about understanding the roles people play. This person is a natural confidant, a natural leader, a breakthrough thinker, and a skilled translator of complexity. Not inauthentically, but strategically. As the only Left Angle Cross in the group, their destiny unfolds through their interactions with specific others.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Key channels</div>
+ <div class="vibe-text">
+ <p><strong>Channel 7-31 (The Alpha):</strong> Natural democratic leader. People instinctively look to them for direction.</p>
+ <p><strong>Channel 23-43 (Genius to Freak):</strong> Sudden piercing insights that arrive from nowhere. When timing is right, they're brilliant. When uninvited, they seem bizarre.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Hidden vulnerability</div>
+ <div class="vibe-text">
+ <p>With a completely open Heart/Ego center, they are not designed to prove their worth through willpower or hustle. Their open Spleen also makes them hold onto relationships or situations longer than is healthy.</p>
+ </div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="guess-section"><p>Who do you think this is?</p><span>Keep it in your head — no spoilers yet!</span></div>
+ </div>
+
+ <!-- PERSON 3 -->
+ <div class="card" data-person="3">
+ <div class="badge">Projector</div>
+ <div class="card-title">The Sphinx</div>
+ <div class="card-subtitle">A mysterious, contemplative soul who makes you question your own direction</div>
+ <div class="section">
+ <div class="section-label">Quick Facts</div>
+ <div class="quick-facts">
+ <div class="fact"><div class="fact-label">Type</div><div class="fact-value">Projector</div></div>
+ <div class="fact"><div class="fact-label">Profile</div><div class="fact-value">1/3 Investigator / Martyr</div></div>
+ <div class="fact"><div class="fact-label">How they decide</div><div class="fact-value">Riding emotional waves (Solar Plexus)</div></div>
+ <div class="fact"><div class="fact-label">When off-track</div><div class="fact-value">Bitterness</div></div>
+ <div class="fact wide"><div class="fact-label">Life theme (Incarnation Cross)</div><div class="fact-value">Right Angle Cross of the Sphinx</div></div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">The Vibe Check</div>
+ <div class="vibe-text">
+ <p>Deeply mysterious and contemplative, with an intense inner world. They ask questions that make you think about your own life. They listen in a way that makes you feel profoundly seen.</p>
+ <p>They're emotionally complex, sometimes moody, cycling between being intensely engaged and quietly withdrawn. They have strong creative instincts they may underestimate.</p>
+ <p>They need time to make decisions and can seem indecisive, but they're actually waiting for emotional clarity. Drawn to meaningful experiences and frustrated with superficiality. When they tell a story, it transforms raw experience into something larger.</p>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Decision-making clue</div>
+ <div class="vibe-text">
+ <p>There is "no truth in the now" for this person. Their emotions cycle between hope and pain, excitement and melancholy. They must ride the full wave before clarity appears. Rushing decisions during an emotional peak or valley always leads them astray.</p>
+ </div>
+ </div>
+ <button class="deeper-toggle" onclick="toggleDeeper(this)">Go deeper ↓</button>
+ <div class="deeper-content">
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Energy Centers</div>
+ <div class="centers-row">
+ <span class="center-tag">Head</span><span class="center-tag">Ajna</span><span class="center-tag defined">Throat ●</span><span class="center-tag defined">G / Identity ●</span><span class="center-tag">Heart</span><span class="center-tag">Sacral</span><span class="center-tag defined">Solar Plexus ●</span><span class="center-tag">Spleen</span><span class="center-tag defined">Root ●</span>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Why "The Sphinx"</div>
+ <div class="vibe-text">
+ <p>Like the Vessel of Love, all four Sun/Earth gates sit in the G Center. But where the Vessel radiates warmth, the Sphinx radiates mystery. Gate 13 (The Listener) as their conscious Sun makes listening their superpower. Gate 1 (The Creative) drives individual expression from below awareness.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Key channels</div>
+ <div class="vibe-text">
+ <p><strong>Channel 30-41 (Recognition):</strong> Vivid inner world, intense pull toward new adventures. Deepens their emotional nature.</p>
+ <p><strong>Channel 13-33 (The Prodigal):</strong> Natural storyteller and witness. Collects experiences and returns to share wisdom through reflection.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Hidden vulnerability</div>
+ <div class="vibe-text">
+ <p>With an undefined Sacral, they can burn out trying to keep up with Generators. Their undefined Head and Ajna mean they absorb other people's mental pressure, sometimes mistaking those thoughts for their own.</p>
+ </div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="guess-section"><p>Who do you think this is?</p><span>Keep it in your head — no spoilers yet!</span></div>
+ </div>
+
+ <!-- PERSON 4 -->
+ <div class="card" data-person="4">
+ <div class="badge">Manifesting Generator</div>
+ <div class="card-title">The Sleeping Phoenix</div>
+ <div class="card-subtitle">A multi-passionate powerhouse who transforms and rises again</div>
+ <div class="section">
+ <div class="section-label">Quick Facts</div>
+ <div class="quick-facts">
+ <div class="fact"><div class="fact-label">Type</div><div class="fact-value">Manifesting Generator</div></div>
+ <div class="fact"><div class="fact-label">Profile</div><div class="fact-value">4/6 Opportunist / Role Model</div></div>
+ <div class="fact"><div class="fact-label">How they decide</div><div class="fact-value">Riding emotional waves (Solar Plexus)</div></div>
+ <div class="fact"><div class="fact-label">When off-track</div><div class="fact-value">Frustration + Anger</div></div>
+ <div class="fact wide"><div class="fact-label">Life theme (Incarnation Cross)</div><div class="fact-value">Right Angle Cross of the Sleeping Phoenix</div></div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">The Vibe Check</div>
+ <div class="vibe-text">
+ <p>Intense, dynamic, and multi-passionate. They move fast, talk fast, and shift between interests at a speed that can seem scattered but is actually them exploring what lights them up. They have tremendous charisma: not the polished kind, the raw presence kind.</p>
+ <p>They form deep, intimate connections quickly and people trust them instinctively. They're emotionally complex, cycling between high energy and contemplative withdrawal.</p>
+ <p>They've probably been through significant personal transformations, shedding old versions of themselves like a Phoenix. Deeply creative and relationship-oriented, with a wide network who genuinely care about them.</p>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Decision-making clue</div>
+ <div class="vibe-text">
+ <p>A paradox: a body designed for lightning-fast response housed in an emotional system that demands slowing down. They must wait through the full emotional cycle before committing, even though every fiber of their being wants to move NOW.</p>
+ </div>
+ </div>
+ <button class="deeper-toggle" onclick="toggleDeeper(this)">Go deeper ↓</button>
+ <div class="deeper-content">
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Energy Centers</div>
+ <div class="centers-row">
+ <span class="center-tag">Head</span><span class="center-tag">Ajna</span><span class="center-tag defined">Throat ●</span><span class="center-tag defined">G / Identity ●</span><span class="center-tag">Heart</span><span class="center-tag defined">Sacral ●</span><span class="center-tag defined">Solar Plexus ●</span><span class="center-tag defined">Spleen ●</span><span class="center-tag">Root</span>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Why "Sleeping Phoenix"</div>
+ <div class="vibe-text">
+ <p>The Phoenix dies and is reborn. This person lives that cycle repeatedly: intense transformations, shedding old identities and ways of being, emerging renewed and more powerful each time. Gate 55 (Abundance/Spirit) connects them to an almost spiritual quality in their emotional depths.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Key channels</div>
+ <div class="vibe-text">
+ <p><strong>Channel 20-34 (Charisma):</strong> The defining MG channel. Direct highway from Sacral to Throat.</p>
+ <p><strong>Channel 6-59 (Intimacy):</strong> They break through people's barriers and create deep one-on-one connections. People feel known by them.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Hidden vulnerability</div>
+ <div class="vibe-text">
+ <p>With an open Heart/Ego center, they can absorb other people's drive and mistake it for their own, leading to over-promising and burnout. Their undefined Head and Ajna mean they pick up mental pressure from the environment without a reliable way to filter which questions actually matter to them.</p>
+ </div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="guess-section"><p>Who do you think this is?</p><span>Keep it in your head — no spoilers yet!</span></div>
+ </div>
+
+ <!-- PERSON 5 -->
+ <div class="card" data-person="5">
+ <div class="badge">Projector</div>
+ <div class="card-title">The Provocateur</div>
+ <div class="card-subtitle">A sharp, intuitive challenger who transforms through productive tension</div>
+ <div class="section">
+ <div class="section-label">Quick Facts</div>
+ <div class="quick-facts">
+ <div class="fact"><div class="fact-label">Type</div><div class="fact-value">Projector</div></div>
+ <div class="fact"><div class="fact-label">Profile</div><div class="fact-value">4/6 Opportunist / Role Model</div></div>
+ <div class="fact"><div class="fact-label">How they decide</div><div class="fact-value">Quick intuitive flashes (Splenic)</div></div>
+ <div class="fact"><div class="fact-label">When off-track</div><div class="fact-value">Bitterness</div></div>
+ <div class="fact wide"><div class="fact-label">Life theme (Incarnation Cross)</div><div class="fact-value">Right Angle Cross of Tension</div></div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">The Vibe Check</div>
+ <div class="vibe-text">
+ <p>The friend who challenges you: not to be difficult, but because they genuinely can't let comfortable mediocrity go unquestioned. Sharp, analytical, and sometimes startlingly direct. They have a skeptical, questioning mind that sees through pretense.</p>
+ <p>They may come across as stubborn or confrontational, but underneath the provocation is a deep care for what's real and meaningful. They're intuitive and make quick, instinct-driven decisions that often prove right.</p>
+ <p>Deeply loyal through their personal network. They cycle between intellectual intensity and quiet, withdrawn periods. They crave depth and have little patience for small talk.</p>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Decision-making clue</div>
+ <div class="vibe-text">
+ <p>Instantaneous and intuitive: a quiet "ping" that speaks once and doesn't repeat. Their truth arrives as a flash in the moment. The challenge is learning to trust this whisper-quiet voice over their very loud analytical mind.</p>
+ </div>
+ </div>
+ <button class="deeper-toggle" onclick="toggleDeeper(this)">Go deeper ↓</button>
+ <div class="deeper-content">
+ <div class="divider"></div>
+ <div class="section">
+ <div class="section-label">Energy Centers</div>
+ <div class="centers-row">
+ <span class="center-tag defined">Head ●</span><span class="center-tag defined">Ajna ●</span><span class="center-tag defined">Throat ●</span><span class="center-tag">G / Identity</span><span class="center-tag">Heart</span><span class="center-tag">Sacral</span><span class="center-tag">Solar Plexus</span><span class="center-tag defined">Spleen ●</span><span class="center-tag defined">Root ●</span>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Why "Tension"</div>
+ <div class="vibe-text">
+ <p>Gate 39 (Provocation) stirs things up. Gate 38 (The Fighter) refuses to back down from what matters. Gate 48 (Depth) seeks profound understanding. Gate 21 (Authority) craves control over resources and environments. They're not here to make people comfortable: they're here to catalyze growth through challenge.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Key channels</div>
+ <div class="vibe-text">
+ <p><strong>Channel 4-63 (Logic):</strong> A restless, questioning mind. Questions everything, creates mental frameworks.</p>
+ <p><strong>Channel 28-38 (The Fighter):</strong> Primal determination to pursue what's meaningful, even when it's difficult.</p>
+ </div>
+ </div>
+ <div class="section">
+ <div class="section-label">Hidden vulnerability</div>
+ <div class="vibe-text">
+ <p>With an undefined G Center, their sense of identity shifts depending on who they're with. Their undefined Solar Plexus means they absorb and amplify other people's emotions. Their undefined Sacral means they don't have a built-in "enough" signal and can push way past their natural energy limits.</p>
+ </div>
+ </div>
+ </div>
+ <div class="divider"></div>
+ <div class="guess-section"><p>Who do you think this is?</p><span>Keep it in your head — no spoilers yet!</span></div>
+ </div>
+</div>
+
+<script>
+function showCard(n) {
+ document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+ document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+ document.querySelector(`.card[data-person="${n}"]`).classList.add('active');
+ document.querySelector(`.tab[data-person="${n}"]`).classList.add('active');
+ window.scrollTo({ top: document.querySelector('.tabs').offsetTop - 20, behavior: 'smooth' });
+}
+function toggleDeeper(btn) {
+ const content = btn.nextElementSibling;
+ const isOpen = content.classList.contains('show');
+ content.classList.toggle('show');
+ btn.textContent = isOpen ? 'Go deeper ↓' : 'Hide details ↑';
+}
+</script>
+</body>
+</html>
